@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RunPro — Consultoria de Corridas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="14" fill="#1D9E75"/>
+          <path d="M8 18 L12 10 L16 15 L19 11 L22 14" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <span class="logo-text">RunPro</span>
+      </div>
+      <button class="sidebar-close" onclick="toggleSidebar()" id="closeBtn">✕</button>
+    </div>
+    <nav class="nav">
+      <a class="nav-item active" onclick="showSection('dashboard')" href="#">
+        <span class="nav-icon">◉</span> Dashboard
+      </a>
+      <a class="nav-item" onclick="showSection('rankings')" href="#">
+        <span class="nav-icon">⬆</span> Rankings
+      </a>
+      <a class="nav-item" onclick="showSection('videos')" href="#">
+        <span class="nav-icon">▶</span> Videoaulas
+      </a>
+      <a class="nav-item" onclick="showSection('treinos')" href="#">
+        <span class="nav-icon">⊞</span> Monitoramento
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-badge">Painel Admin</div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main" id="main">
+    <header class="topbar">
+      <button class="menu-btn" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <div class="topbar-actions">
+        <button class="btn-primary" id="actionBtn" onclick="openModal('add')">+ Adicionar</button>
+      </div>
+    </header>
+
+    <!-- Dashboard -->
+    <section id="section-dashboard" class="section active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Alunos ativos</span>
+          <span class="stat-value" id="stat-alunos">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Videoaulas</span>
+          <span class="stat-value" id="stat-videos">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Treinos registrados</span>
+          <span class="stat-value" id="stat-treinos">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Melhor tempo (5km)</span>
+          <span class="stat-value" id="stat-melhor">—</span>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>Top 5 alunos</h2>
+            <a href="#" onclick="showSection('rankings')">Ver todos →</a>
+          </div>
+          <div id="dash-top5"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Últimas videoaulas</h2>
+            <a href="#" onclick="showSection('videos')">Ver todas →</a>
+          </div>
+          <div id="dash-videos"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rankings -->
+    <section id="section-rankings" class="section">
+      <div class="toolbar">
+        <input type="text" class="search-input" placeholder="Buscar aluno..." oninput="renderRankings(this.value)" />
+        <select class="filter-select" onchange="renderRankings(undefined, this.value)">
+          <option value="tempo">Ordenar por tempo</option>
+          <option value="nome">Ordenar por nome</option>
+          <option value="distancia">Ordenar por distância</option>
+        </select>
+      </div>
+      <div class="card">
+        <table class="table" id="rankings-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Aluno</th>
+              <th>Categoria</th>
+              <th>Melhor tempo 5km</th>
+              <th>Total km</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="rankings-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Videoaulas -->
+    <section id="section-videos" class="section">
+      <div class="toolbar">
+        <input type="text" class="search-input" placeholder="Buscar videoaula..." oninput="renderVideos(this.value)" />
+        <select class="filter-select" id="video-category-filter" onchange="renderVideos(undefined, this.value)">
+          <option value="">Todas as categorias</option>
+          <option value="Técnica">Técnica</option>
+          <option value="Treino">Treino</option>
+          <option value="Nutrição">Nutrição</option>
+          <option value="Recuperação">Recuperação</option>
+        </select>
+      </div>
+      <div class="video-grid" id="videos-grid"></div>
+    </section>
+
+    <!-- Monitoramento de Treinos -->
+    <section id="section-treinos" class="section">
+      <div class="toolbar">
+        <select class="filter-select" onchange="renderTreinos(this.value)">
+          <option value="">Todos os alunos</option>
+        </select>
+        <select class="filter-select" id="treino-month" onchange="renderTreinos(undefined, this.value)">
+          <option value="">Todos os meses</option>
+        </select>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="card-header"><h2>Evolução mensal (km)</h2></div>
+        <canvas id="chart-canvas" height="180"></canvas>
+      </div>
+
+      <div class="card">
+        <table class="table" id="treinos-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Aluno</th>
+              <th>Tipo</th>
+              <th>Distância</th>
+              <th>Tempo</th>
+              <th>Pace médio</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="treinos-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal genérico -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Adicionar</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
